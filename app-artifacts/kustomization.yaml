@@ -1,0 +1,39 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+metadata:
+  namespace: acanorex-virt-fah
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+resources:
+  - project.yaml
+  - vm-01.yaml
+  - vm-02.yaml
+  - vm-03.yaml
+  - vm-04.yaml
+  - cloud-init/sealed-secret-vm-01.yaml
+  - cloud-init/sealed-secret-vm-02.yaml
+  - cloud-init/sealed-secret-vm-03.yaml
+  - cloud-init/sealed-secret-vm-04.yaml
+
+secretGenerator:
+  - name: acanorex-fah-vm-01-cloudinit-networkdata
+    namespace: acanorex-virt-fah
+    files:
+      - networkdata=cloud-init/networkdata-vm-01
+  - name: acanorex-fah-vm-02-cloudinit-networkdata
+    namespace: acanorex-virt-fah
+    files:
+      - networkdata=cloud-init/networkdata-vm-02
+  - name: acanorex-fah-vm-03-cloudinit-networkdata
+    namespace: acanorex-virt-fah
+    files:
+      - networkdata=cloud-init/networkdata-vm-03
+  - name: acanorex-fah-vm-04-cloudinit-networkdata
+    namespace: acanorex-virt-fah
+    files:
+      - networkdata=cloud-init/networkdata-vm-04

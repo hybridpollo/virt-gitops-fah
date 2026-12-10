@@ -1,0 +1,27 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: acanorex-fah-nodes
+  namespace: openshift-gitops
+  annotations:
+    argocd.argoproj.io/sync-wave: "-10"
+spec:
+  sourceRepos:
+    - 'https://github.com/hybridpollo/virt-gitops-fah.git'
+    - 'git@github.com:hybridpollo/virt-gitops-fah.git'
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: acanorex-virt-fah
+    - server: https://kubernetes.default.svc
+      namespace: openshift-gitops
+  clusterResourceWhitelist:
+    - group: project.openshift.io
+      kind: Project
+  roles:
+    - name: admin
+      description: Project administrator privileges for acanorex-fah-nodes
+      policies:
+        - "p, proj:acanorex-fah-nodes:admin, applications, *, acanorex-fah-nodes/*, allow"
+      groups:
+        - acanorex_admins

@@ -1,0 +1,19 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: acanorex-appproject-bootstrap
+  namespace: openshift-gitops
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:hybridpollo/virt-gitops-fah.git
+    path: bootstrap-artifacts
+    targetRevision: HEAD
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: openshift-gitops
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

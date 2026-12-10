@@ -1,0 +1,82 @@
+---
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: acanorex-fah-vm-04
+  namespace: acanorex-virt-fah
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app: acanorex-fah-vm-04
+    kubevirt.io/dynamic-credentials-support: "true"
+spec:
+  dataVolumeTemplates:
+    - apiVersion: cdi.kubevirt.io/v1beta1
+      kind: DataVolume
+      metadata:
+        name: acanorex-fah-vm-04-dv
+      spec:
+        sourceRef:
+          kind: DataSource
+          name: fedora
+          namespace: openshift-virtualization-os-images
+        storage:
+          resources:
+            requests:
+              storage: 30Gi
+  runStrategy: RerunOnFailure
+  template:
+    metadata:
+      annotations:
+        vm.kubevirt.io/flavor: small
+        vm.kubevirt.io/os: fedora
+        vm.kubevirt.io/workload: server
+      labels:
+        kubevirt.io/domain: acanorex-fah-vm-04
+        kubevirt.io/size: small
+        network.kubevirt.io/headlessService: headless
+        vm-group: acanorex-fah-vmgroup
+    spec:
+      architecture: amd64
+      domain:
+        cpu:
+          cores: 1
+          sockets: 9
+          threads: 1
+        devices:
+          disks:
+            - name: rootdisk
+              disk:
+                bus: virtio
+            - name: cloudinitdisk
+              disk:
+                bus: virtio
+          interfaces:
+            - name: default
+              model: virtio
+              bridge: {}
+              state: up
+          rng: {}
+        machine:
+          type: pc-q35-rhel9.4.0
+        memory:
+          guest: 8Gi
+        resources: {}
+      networks:
+        - name: default
+          multus:
+            networkName: default/ac4rex-virt-net
+      terminationGracePeriodSeconds: 180
+      volumes:
+        - name: rootdisk
+          dataVolume:
+            name: acanorex-fah-vm-04-dv
+        - name: cloudinitdisk
+          cloudInitNoCloud:
+            secretRef:
+              # Sealed secret (userdata only) — user populates encryptedData
+              # after installing the Sealed Secrets controller.
+              name: acanorex-fah-vm-04-cloudinit-userdata
+            networkDataSecretRef:
+              # Plain secret (networkdata only, unsealed per directive).
+              name: acanorex-fah-vm-04-cloudinit-networkdata

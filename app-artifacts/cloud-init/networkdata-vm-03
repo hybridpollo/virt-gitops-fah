@@ -1,0 +1,9 @@
+version: 2
+ethernets:
+  enp1s0:
+    nameservers:
+      addresses:
+        - 172.16.254.252
+    addresses:
+      - 172.31.99.233/24
+    gateway4: 172.31.99.1
