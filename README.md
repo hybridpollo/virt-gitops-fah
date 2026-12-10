@@ -44,6 +44,35 @@ kubectl create secret generic acanorex-fah-vm-NN-cloudinit-userdata \
 | kubeseal -o yaml > app-artifacts/cloud-init/sealed-secret-vm-NN.yaml
 ```
 
+### Example cloud-init userdata
+
+Reference `tmp/userdata-vm-NN` file. Replace the placeholders, and set a unique `machine-name` per VM (e.g. `acanorex-fah-vm-NN`).
+
+```yaml
+#cloud-config
+user: fedora
+password: <password>
+chpasswd: { expire: False }
+shell: /bin/bash
+ssh_authorized_keys:
+  - <public-ssh-key>
+  - <public-ssh-key>
+write_files:
+  - path: /etc/fah-client/config.xml
+    permissions: '0644'
+    owner: root:root
+    content: |
+      <config>
+      <account-token>Folding@Home Account Token</account-token>
+      <machine-name>virtual-machine-hostname</machine-name>
+      <team>Folding@Home Team ID</team>
+      <user>Folding@Home User</user>
+      </config>
+runcmd:
+  - [ curl, -fL, -o, /tmp/fah_client.rpm, https://download.foldingathome.org/releases/public/fah-client/debian-10-64bit/release/fah_client-8.5.6-1.x86_64.rpm ]
+  - [ dnf, install, -y, /tmp/fah_client.rpm ]
+```
+
 Validate the rendered manifests with `kubectl kustomize app-artifacts`.
 
 ## Disclaimer
