@@ -1,0 +1,11 @@
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: acanorex-fah-client
+  namespace: acanorex-fah-pods
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+  labels:
+    app.kubernetes.io/name: acanorex-fah
+    app.kubernetes.io/component: image

@@ -2,7 +2,7 @@
 apiVersion: project.openshift.io/v1
 kind: Project
 metadata:
-  name: acanorex-virt-fah
+  name: acanorex-fah-virt
   annotations:
     argocd.argoproj.io/sync-wave: "-10"
   labels:

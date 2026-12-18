@@ -1,0 +1,104 @@
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: acanorex-fah
+  namespace: acanorex-fah-pods
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: acanorex-fah
+spec:
+  replicas: 8
+  serviceName: acanorex-fah
+  # Start and stop all pods at once instead of one by one.
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: acanorex-fah
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: acanorex-fah
+    spec:
+      terminationGracePeriodSeconds: 120
+      # Spread the pods evenly across worker nodes.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: acanorex-fah
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: fah-client
+          image: image-registry.openshift-image-registry.svc:5000/acanorex-fah-pods/acanorex-fah-client:latest
+          imagePullPolicy: Always
+          command: ["/bin/bash", "/opt/fah/entrypoint.sh"]
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            # The CPU limit, rounded up to whole CPUs, so FAH runs the same
+            # number of threads as the pod is allowed to use.
+            - name: FAH_CPUS
+              valueFrom:
+                resourceFieldRef:
+                  containerName: fah-client
+                  resource: limits.cpu
+                  divisor: "1"
+            - name: FAH_ACCOUNT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: acanorex-fah-client
+                  key: account-token
+            - name: FAH_USER
+              valueFrom:
+                secretKeyRef:
+                  name: acanorex-fah-client
+                  key: user
+            - name: FAH_TEAM
+              valueFrom:
+                secretKeyRef:
+                  name: acanorex-fah-client
+                  key: team
+          resources:
+            requests:
+              cpu: "8"
+              memory: 2Gi
+            limits:
+              cpu: "8"
+              memory: 4Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/fah-client
+            - name: entrypoint
+              mountPath: /opt/fah
+              readOnly: true
+      volumes:
+        - name: entrypoint
+          configMap:
+            name: acanorex-fah-entrypoint
+  # One PVC per pod (data-acanorex-fah-0 ... -7) keeps each client's identity
+  # and work-unit progress across restarts and rescheduling.
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          app.kubernetes.io/name: acanorex-fah
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi

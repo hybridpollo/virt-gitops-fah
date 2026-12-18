@@ -2,19 +2,19 @@
 apiVersion: kubevirt.io/v1
 kind: VirtualMachine
 metadata:
-  name: acanorex-fah-vm-04
-  namespace: acanorex-virt-fah
+  name: acanorex-fah-vm-06
+  namespace: acanorex-fah-virt
   annotations:
     argocd.argoproj.io/sync-wave: "1"
   labels:
-    app: acanorex-fah-vm-04
+    app: acanorex-fah-vm-06
     kubevirt.io/dynamic-credentials-support: "true"
 spec:
   dataVolumeTemplates:
     - apiVersion: cdi.kubevirt.io/v1beta1
       kind: DataVolume
       metadata:
-        name: acanorex-fah-vm-04-dv
+        name: acanorex-fah-vm-06-dv
       spec:
         sourceRef:
           kind: DataSource
@@ -32,7 +32,7 @@ spec:
         vm.kubevirt.io/os: fedora
         vm.kubevirt.io/workload: server
       labels:
-        kubevirt.io/domain: acanorex-fah-vm-04
+        kubevirt.io/domain: acanorex-fah-vm-06
         kubevirt.io/size: small
         network.kubevirt.io/headlessService: headless
         vm-group: acanorex-fah-vmgroup
@@ -70,13 +70,13 @@ spec:
       volumes:
         - name: rootdisk
           dataVolume:
-            name: acanorex-fah-vm-04-dv
+            name: acanorex-fah-vm-06-dv
         - name: cloudinitdisk
           cloudInitNoCloud:
             secretRef:
               # Sealed secret (userdata only) — user populates encryptedData
               # after installing the Sealed Secrets controller.
-              name: acanorex-fah-vm-04-cloudinit-userdata
+              name: acanorex-fah-vm-06-cloudinit-userdata
             networkDataSecretRef:
               # Plain secret (networkdata only, unsealed per directive).
-              name: acanorex-fah-vm-04-cloudinit-networkdata
+              name: acanorex-fah-vm-06-cloudinit-networkdata

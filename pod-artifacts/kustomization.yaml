@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - project.yaml
+  - imagestream.yaml
+  - buildconfig.yaml
+  - service.yaml
+  - sealed-secret-fah-client.yaml
+  - statefulset.yaml
+
+# The name gets a content hash suffix, which Kustomize also writes into the
+# StatefulSet. Editing entrypoint.sh therefore triggers a rolling update.
+configMapGenerator:
+  - name: acanorex-fah-entrypoint
+    namespace: acanorex-fah-pods
+    files:
+      - entrypoint.sh

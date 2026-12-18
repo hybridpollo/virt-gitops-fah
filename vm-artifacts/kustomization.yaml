@@ -2,7 +2,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 metadata:
-  namespace: acanorex-virt-fah
+  namespace: acanorex-fah-virt
   annotations:
     argocd.argoproj.io/sync-wave: "-10"
 
@@ -30,34 +30,34 @@ resources:
 
 secretGenerator:
   - name: acanorex-fah-vm-01-cloudinit-networkdata
-    namespace: acanorex-virt-fah
+    namespace: acanorex-fah-virt
     files:
       - networkdata=cloud-init/networkdata-vm-01
   - name: acanorex-fah-vm-02-cloudinit-networkdata
-    namespace: acanorex-virt-fah
+    namespace: acanorex-fah-virt
     files:
       - networkdata=cloud-init/networkdata-vm-02
   - name: acanorex-fah-vm-03-cloudinit-networkdata
-    namespace: acanorex-virt-fah
+    namespace: acanorex-fah-virt
     files:
       - networkdata=cloud-init/networkdata-vm-03
   - name: acanorex-fah-vm-04-cloudinit-networkdata
-    namespace: acanorex-virt-fah
+    namespace: acanorex-fah-virt
     files:
       - networkdata=cloud-init/networkdata-vm-04
   - name: acanorex-fah-vm-05-cloudinit-networkdata
-    namespace: acanorex-virt-fah
+    namespace: acanorex-fah-virt
     files:
       - networkdata=cloud-init/networkdata-vm-05
   - name: acanorex-fah-vm-06-cloudinit-networkdata
-    namespace: acanorex-virt-fah
+    namespace: acanorex-fah-virt
     files:
       - networkdata=cloud-init/networkdata-vm-06
   - name: acanorex-fah-vm-07-cloudinit-networkdata
-    namespace: acanorex-virt-fah
+    namespace: acanorex-fah-virt
     files:
       - networkdata=cloud-init/networkdata-vm-07
   - name: acanorex-fah-vm-08-cloudinit-networkdata
-    namespace: acanorex-virt-fah
+    namespace: acanorex-fah-virt
     files:
       - networkdata=cloud-init/networkdata-vm-08

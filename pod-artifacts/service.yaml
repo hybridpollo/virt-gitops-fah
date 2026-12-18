@@ -1,0 +1,14 @@
+---
+# Headless Service that gives the StatefulSet pods stable network identities
+# (acanorex-fah-0.acanorex-fah, ...). FAH needs no inbound traffic, so no ports.
+apiVersion: v1
+kind: Service
+metadata:
+  name: acanorex-fah
+  namespace: acanorex-fah-pods
+  labels:
+    app.kubernetes.io/name: acanorex-fah
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: acanorex-fah

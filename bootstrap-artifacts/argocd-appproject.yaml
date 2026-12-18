@@ -12,7 +12,9 @@ spec:
     - 'git@github.com:hybridpollo/virt-gitops-fah.git'
   destinations:
     - server: https://kubernetes.default.svc
-      namespace: acanorex-virt-fah
+      namespace: acanorex-fah-virt
+    - server: https://kubernetes.default.svc
+      namespace: acanorex-fah-pods
     - server: https://kubernetes.default.svc
       namespace: openshift-gitops
   clusterResourceWhitelist:

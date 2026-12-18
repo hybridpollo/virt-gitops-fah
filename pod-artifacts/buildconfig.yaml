@@ -1,0 +1,37 @@
+---
+# Builds the FAH client image inside the cluster and pushes it to the internal
+# registry as acanorex-fah-client:latest. The ConfigChange trigger runs a build
+# when this object is first created and whenever its spec changes in git.
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: acanorex-fah-client
+  namespace: acanorex-fah-pods
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+  labels:
+    app.kubernetes.io/name: acanorex-fah
+    app.kubernetes.io/component: image
+spec:
+  runPolicy: Serial
+  triggers:
+    - type: ConfigChange
+  source:
+    type: Dockerfile
+    dockerfile: |
+      FROM registry.fedoraproject.org/fedora:45
+      ARG FAH_RPM_URL=https://download.foldingathome.org/releases/public/fah-client/debian-10-64bit/release/fah_client-8.5.6-1.x86_64.rpm
+      RUN dnf -y install "${FAH_RPM_URL}" procps-ng \
+       && dnf clean all \
+       && chgrp -R 0 /etc/fah-client /var/lib/fah-client /var/log/fah-client \
+       && chmod -R g=u /etc/fah-client /var/lib/fah-client /var/log/fah-client
+      WORKDIR /var/lib/fah-client
+      USER 1001
+      CMD ["/usr/bin/fah-client"]
+  strategy:
+    type: Docker
+    dockerStrategy: {}
+  output:
+    to:
+      kind: ImageStreamTag
+      name: acanorex-fah-client:latest

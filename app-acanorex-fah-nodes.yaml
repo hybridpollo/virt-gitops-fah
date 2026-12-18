@@ -8,11 +8,11 @@ spec:
   project: acanorex-fah-nodes
   source:
     repoURL: git@github.com:hybridpollo/virt-gitops-fah.git
-    path: app-artifacts
+    path: vm-artifacts
     targetRevision: HEAD
   destination:
     server: https://kubernetes.default.svc
-    namespace: acanorex-virt-fah
+    namespace: acanorex-fah-virt
   syncPolicy:
     automated:
       prune: true

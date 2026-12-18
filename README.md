@@ -1,36 +1,63 @@
 # virt-gitops-fah
 
-GitOps manifests for deploying Folding@home (FAH) client VMs on OpenShift Virtualization (KubeVirt) via Argo CD / OpenShift GitOps — a demo of GitOps-based virtual machine provisioning.
+GitOps manifests that run Folding@home (FAH) clients on OpenShift with Argo CD / OpenShift GitOps. The same workload is deployed two ways, to demonstrate Argo CD concepts:
 
-## Purpose
-
-Provision 4 Fedora VMs as KubeVirt `VirtualMachine` objects, each seeded with cloud-init that installs the FAH client (RPM download + `dnf`) and writes `/etc/fah-client/config.xml` (account token, team, unique machine name per VM).
+- **As virtual machines** (`vm-artifacts/`): 8 Fedora VMs on OpenShift Virtualization (KubeVirt), each seeded with cloud-init that installs the FAH client and writes `/etc/fah-client/config.xml`.
+- **As Kubernetes pods** (`pod-artifacts/`): a StatefulSet of 8 FAH client pods, each with its own persistent volume, built from an image the cluster builds itself.
 
 ## Contents
 
 - `app-acanorex-appproject-bootstrap.yaml` — Argo CD Application (in the `default` project) syncing `bootstrap-artifacts/` into `openshift-gitops`.
-- `app-acanorex-fah-nodes.yaml` — Argo CD Application (in the `acanorex-fah-nodes` project) syncing `app-artifacts/` into the `acanorex-virt-fah` namespace.
-- `bootstrap-artifacts/argocd-appproject.yaml` — the `acanorex-fah-nodes` AppProject, restricting sources to this repo and destinations to `acanorex-virt-fah` / `openshift-gitops`.
-- `app-artifacts/kustomization.yaml` — Kustomize base: the Project, 4 VMs, their sealed userdata secrets, and a `secretGenerator` per VM's networkdata secret.
-- `app-artifacts/project.yaml` — OpenShift `Project` for the target namespace.
-- `app-artifacts/vm-XX.yaml` — KubeVirt `VirtualMachine` manifests (vm-01 … vm-04).
-- `app-artifacts/cloud-init/sealed-secret-vm-XX.yaml` — `SealedSecret` holding each VM's cloud-init userdata (key `userdata`).
-- `app-artifacts/cloud-init/networkdata-vm-XX` — static network config per VM (IPs 172.31.99.231 … .234), stored unencrypted.
+- `bootstrap-artifacts/argocd-appproject.yaml` — the `acanorex-fah-nodes` AppProject, restricting sources to this repo and destinations to `acanorex-fah-virt`, `acanorex-fah-pods` and `openshift-gitops`.
+- `app-acanorex-fah-nodes.yaml` — Argo CD Application syncing `vm-artifacts/` into the `acanorex-fah-virt` namespace.
+- `app-acanorex-fah-pods.yaml` — Argo CD Application syncing `pod-artifacts/` into the `acanorex-fah-pods` namespace.
+- `ansible/` — standalone inventory and playbook for the VMs (dnf update and reboot). Not part of GitOps.
 
-Both Applications auto-sync with `prune` and `selfHeal` enabled.
+All Applications auto-sync with `prune` and `selfHeal` enabled.
+
+### `vm-artifacts/` (KubeVirt VMs)
+
+- `kustomization.yaml` — the Project, 8 VMs, their sealed userdata secrets, and a `secretGenerator` per VM's networkdata secret.
+- `project.yaml` — OpenShift `Project` for `acanorex-fah-virt`.
+- `vm-XX.yaml` — KubeVirt `VirtualMachine` manifests (vm-01 … vm-08).
+- `cloud-init/sealed-secret-vm-XX.yaml` — `SealedSecret` holding each VM's cloud-init userdata (key `userdata`).
+- `cloud-init/networkdata-vm-XX` — static network config per VM (IPs 172.31.99.231 … .238), stored unencrypted.
+
+### `pod-artifacts/` (StatefulSet)
+
+- `kustomization.yaml` — lists the resources below and generates the entrypoint ConfigMap (with a hash suffix, so editing the script rolls the pods).
+- `project.yaml` — OpenShift `Project` for `acanorex-fah-pods`.
+- `imagestream.yaml`, `buildconfig.yaml` — build the FAH client image in the cluster (Fedora base + the FAH RPM) into the internal registry as `acanorex-fah-client:latest`.
+- `service.yaml` — headless Service required by the StatefulSet.
+- `statefulset.yaml` — 8 replicas (`acanorex-fah-0` … `-7`), 8 CPUs each, a 10Gi PVC per pod at `/var/lib/fah-client`, spread across worker nodes.
+- `entrypoint.sh` — writes `config.xml` from the Secret and the pod name (used as the FAH machine name), then runs `fah-client`.
+- `sealed-secret-fah-client.yaml` — `SealedSecret` `acanorex-fah-client` with keys `account-token`, `user` and `team`.
 
 ## Prerequisites
 
-- OpenShift GitOps (Argo CD) and OpenShift Virtualization installed.
-- Sealed Secrets controller installed.
-- `fedora` DataSource available in `openshift-virtualization-os-images`.
-- Multus network `default/ac4rex-virt-net`.
+- OpenShift GitOps (Argo CD) installed, and the Sealed Secrets controller.
+- For the VMs: OpenShift Virtualization, the `fedora` DataSource in `openshift-virtualization-os-images`, and the Multus network `default/ac4rex-virt-net`.
+- For the pods: the internal image registry, and a default StorageClass.
 
 ## Deploying
 
 ```sh
 oc apply -f app-acanorex-appproject-bootstrap.yaml
-oc apply -f app-acanorex-fah-nodes.yaml
+oc apply -f app-acanorex-fah-nodes.yaml   # VMs
+oc apply -f app-acanorex-fah-pods.yaml    # pods
+```
+
+The pods show `ImagePullBackOff` for the first few minutes, until the first image build finishes; they then start on their own. Follow the build with `oc logs -f bc/acanorex-fah-client -n acanorex-fah-pods`.
+
+## Sealing the pod secret
+
+```sh
+kubectl create secret generic acanorex-fah-client -n acanorex-fah-pods \
+  --from-literal=account-token='<FAH account token>' \
+  --from-literal=user='<FAH user>' \
+  --from-literal=team='<FAH team ID>' \
+  --dry-run=client -o yaml \
+| kubeseal -o yaml > pod-artifacts/sealed-secret-fah-client.yaml
 ```
 
 ## Sealing cloud-init userdata
@@ -39,9 +66,9 @@ Plaintext userdata lives in the git-ignored `tmp/` directory and is never commit
 
 ```sh
 kubectl create secret generic acanorex-fah-vm-NN-cloudinit-userdata \
-  -n acanorex-virt-fah --from-file=userdata=tmp/userdata-vm-NN \
+  -n acanorex-fah-virt --from-file=userdata=tmp/userdata-vm-NN \
   --dry-run=client -o yaml \
-| kubeseal -o yaml > app-artifacts/cloud-init/sealed-secret-vm-NN.yaml
+| kubeseal -o yaml > vm-artifacts/cloud-init/sealed-secret-vm-NN.yaml
 ```
 
 ### Example cloud-init userdata
@@ -73,7 +100,7 @@ runcmd:
   - [ dnf, install, -y, /tmp/fah_client.rpm ]
 ```
 
-Validate the rendered manifests with `kubectl kustomize app-artifacts`.
+Validate the rendered manifests with `kubectl kustomize vm-artifacts` and `kubectl kustomize pod-artifacts`.
 
 ## Disclaimer
 
