@@ -24,7 +24,7 @@ spec:
           resources:
             requests:
               storage: 30Gi
-  runStrategy: RerunOnFailure
+  runStrategy: Halted
   template:
     metadata:
       annotations:
