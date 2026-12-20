@@ -38,8 +38,13 @@ spec:
           type: RuntimeDefault
       containers:
         - name: fah-client
-          image: image-registry.openshift-image-registry.svc:5000/acanorex-fah-pods/acanorex-fah-client:latest
-          imagePullPolicy: Always
+          # Pinned by digest so every pod runs the same image and an image change
+          # only happens through git. After a new build, look up its digest and
+          # replace the one below:
+          #   oc -n acanorex-fah-pods get istag acanorex-fah-client:latest \
+          #     -o jsonpath='{.image.dockerImageReference}'
+          image: image-registry.openshift-image-registry.svc:5000/acanorex-fah-pods/acanorex-fah-client@sha256:d6968cd052efae4e205d825c3254d6daa00bb7d615bf3e57dd62f4c0db7cfae9
+          imagePullPolicy: IfNotPresent
           command: ["/bin/bash", "/opt/fah/entrypoint.sh"]
           env:
             - name: POD_NAME
