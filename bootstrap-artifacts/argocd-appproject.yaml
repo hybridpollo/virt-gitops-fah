@@ -16,10 +16,14 @@ spec:
     - server: https://kubernetes.default.svc
       namespace: acanorex-fah-pods
     - server: https://kubernetes.default.svc
+      namespace: fah-stats
+    - server: https://kubernetes.default.svc
       namespace: openshift-gitops
   clusterResourceWhitelist:
     - group: project.openshift.io
       kind: Project
+    - group: ""
+      kind: Namespace
   roles:
     - name: admin
       description: Project administrator privileges for acanorex-fah-nodes

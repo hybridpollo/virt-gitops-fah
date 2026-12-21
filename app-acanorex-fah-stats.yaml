@@ -1,0 +1,20 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: acanorex-fah-stats
+  namespace: openshift-gitops
+spec:
+  project: acanorex-fah-nodes
+  source:
+    repoURL: git@github.com:hybridpollo/virt-gitops-fah.git
+    path: fah-stats-artifacts/deploy
+    targetRevision: HEAD
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: fah-stats
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+

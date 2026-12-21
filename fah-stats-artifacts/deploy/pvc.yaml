@@ -1,0 +1,14 @@
+---
+# Holds the SQLite file with the donor's snapshots. The FAH API keeps no
+# per-day history, so losing this volume loses the chart's history.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fah-stats-data
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folding@home team stats</title>
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    // Apply the saved theme and text size before the page paints, so it never flashes.
+    (function () {
+      var root = document.documentElement, theme = null, scale = null;
+      try { theme = localStorage.getItem('fah-theme'); scale = localStorage.getItem('fah-text-scale'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      root.setAttribute('data-theme', theme);
+      if (scale && !isNaN(parseFloat(scale))) root.style.setProperty('--text-scale', scale);
+    })();
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <div>
+        <h1 id="title">Folding@home team stats</h1>
+        <p class="sub" id="subtitle">Loading…</p>
+      </div>
+      <div class="top-right">
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Text size">
+            <button type="button" id="text-smaller" aria-label="Decrease text size" title="Decrease text size">A<span aria-hidden="true">−</span></button>
+            <button type="button" id="text-reset" aria-label="Reset text size to 100%" title="Reset text size">100%</button>
+            <button type="button" id="text-larger" aria-label="Increase text size" title="Increase text size">A<span aria-hidden="true">+</span></button>
+          </div>
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">
+            <span class="theme-icon" aria-hidden="true"></span><span class="theme-label">Dark mode</span>
+          </button>
+        </div>
+        <nav class="tabs" role="tablist" aria-label="Views">
+          <a role="tab" id="tab-team" href="#team" aria-controls="view-team">Top contributors</a>
+          <a role="tab" id="tab-donor" href="#donor" aria-controls="view-donor">My contributions</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="view-team" role="tabpanel" aria-labelledby="tab-team">
+      <div class="tiles" id="team-tiles"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="top-heading">Top contributors</h2>
+          <span class="meta" id="team-meta"></span>
+        </div>
+        <div class="table-scroll">
+          <table class="data" id="top-table">
+            <thead>
+              <tr>
+                <th scope="col" class="num">#</th>
+                <th scope="col">Donor</th>
+                <th scope="col" class="num">Score</th>
+                <th scope="col" class="num">Work units</th>
+                <th scope="col" class="num">Share of team</th>
+                <th scope="col" class="num">Global rank</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-donor" role="tabpanel" aria-labelledby="tab-donor" hidden>
+      <div class="tiles" id="donor-tiles"></div>
+      <div class="filters">
+        <span class="filter-label" id="range-label">Range</span>
+        <div class="seg" id="range" role="group" aria-labelledby="range-label">
+          <button type="button" data-range="24h">Last 24 hours</button>
+          <button type="button" data-range="7d" aria-pressed="true">7 days</button>
+          <button type="button" data-range="30d">30 days</button>
+          <button type="button" data-range="all">All</button>
+        </div>
+        <label class="filter-label tz-label">Time zone
+          <select id="tz-select"><option value="">Default</option></select>
+        </label>
+        <button type="button" class="link" id="toggle-table" aria-pressed="false">Show table</button>
+      </div>
+      <p class="notice" id="history-note" hidden></p>
+      <p class="caption"><svg width="14" height="12" aria-hidden="true"><defs><pattern id="hatch-key" patternUnits="userSpaceOnUse" width="4" height="4" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" style="stroke: var(--series-1); stroke-width: 1.5"/></pattern></defs><rect x="1" y="1" width="12" height="10" rx="2" fill="url(#hatch-key)" style="stroke: var(--series-1)"/></svg>
+        <span>Each bar is the credit collected in one <span id="bucket-word">day</span>, in <span id="tz-name">UTC</span>. Hatched bars are still in progress, or began before recording started.</span></p>
+      <div class="viz-root">
+        <div class="panel chart-panel">
+          <div class="panel-head"><h2 id="score-title">Score per day</h2><span class="meta" id="score-sum"></span></div>
+          <div class="chart" id="chart-score"></div>
+        </div>
+        <div class="panel chart-panel">
+          <div class="panel-head"><h2 id="wus-title">Work units per day</h2><span class="meta" id="wus-sum"></span></div>
+          <div class="chart" id="chart-wus"></div>
+        </div>
+        <div class="panel" id="bucket-table-panel" hidden>
+          <div class="panel-head"><h2 id="bucket-table-title">Daily totals</h2></div>
+          <div class="table-scroll">
+            <table class="data" id="bucket-table">
+              <thead><tr><th scope="col" id="bucket-table-when">Day</th><th scope="col" class="num">Score</th><th scope="col" class="num">Work units</th><th scope="col">Note</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p class="error" id="error" role="alert" hidden></p>
+  </main>
+
+  <footer class="wrap foot">
+    Data from the public <a href="https://stats.foldingathome.org/" rel="noopener">Folding@home stats</a> API.
+  </footer>
+  <div class="tooltip" id="tooltip" role="status" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

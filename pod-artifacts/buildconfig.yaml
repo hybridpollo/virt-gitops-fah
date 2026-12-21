@@ -1,7 +1,4 @@
 ---
-# Builds the FAH client image inside the cluster and pushes it to the internal
-# registry as acanorex-fah-client:latest. The ConfigChange trigger runs a build
-# when this object is first created and whenever its spec changes in git.
 apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:

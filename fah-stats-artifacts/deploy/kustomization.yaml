@@ -1,0 +1,17 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fah-stats
+labels:
+  - pairs:
+      app.kubernetes.io/name: fah-stats
+    includeSelectors: false
+
+resources:
+  - namespace.yaml
+  - imagestream.yaml
+  - buildconfig.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - route.yaml

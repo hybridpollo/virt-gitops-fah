@@ -1,0 +1,63 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fah-stats
+spec:
+  # One replica only: the app is the single writer of its SQLite file.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: fah-stats
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fah-stats
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          # Pinned by digest, so Argo CD deploys exactly this build. To release a
+          # new one, from the repo root:
+          #   oc -n fah-stats start-build fah-stats --from-dir=fah-stats-artifacts --follow
+          #   oc -n fah-stats get istag fah-stats:latest -o jsonpath='{.image.dockerImageReference}'
+          # Paste the printed reference below, then commit and push.
+          image: image-registry.openshift-image-registry.svc:5000/fah-stats/fah-stats@sha256:2f479ca311570472eb49102d504450d2c89befb061289f37da0be8ff375c1891
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: FAH_TEAM_ID
+              value: "11812"
+            - name: FAH_DONOR
+              value: hybridpollo_alberto
+            - name: STATS_TIMEZONE
+              value: America/Chicago
+            # One run at the top of every hour.
+            - name: SNAPSHOT_INTERVAL_SECONDS
+              value: "3600"
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 30
+          resources:
+            requests: { cpu: 10m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: fah-stats-data
