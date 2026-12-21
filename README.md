@@ -20,7 +20,6 @@ Folding@home client examples:
 
 - `app-acanorex-fah-nodes.yaml` — Argo CD Application syncing `vm-artifacts/` into the `acanorex-fah-virt` namespace.
 - `app-acanorex-fah-pods.yaml` — Argo CD Application syncing `pod-artifacts/` into the `acanorex-fah-pods` namespace.
-- `ansible/` — standalone inventory and playbook for the VMs (dnf update and reboot). Not part of GitOps.
 
 fah-stats:
 
