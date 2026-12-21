@@ -62,7 +62,7 @@ python3 -m unittest discover -s ../tests
 ## Deploy to OpenShift
 
 Argo CD deploys `deploy/` through the `acanorex-fah-stats` Application
-(`app-acanorex-fah-stats.yaml` at the repo root), so there is nothing to apply
+(`argocd/app-acanorex-fah-stats.yaml`), so there is nothing to apply
 by hand. The app is served at https://fah-stats.apps.ovelab.acanorex.io (set in
 `deploy/route.yaml`). It runs as a single replica with the `Recreate` strategy,
 because the app is the only writer of its SQLite file.
