@@ -1,4 +1,4 @@
-# virt-gitops-fah
+# Folding @ Home Gitops Sample Applications For OpenShift
 
 GitOps manifests for OpenShift, deployed with Argo CD / OpenShift GitOps. The repository holds two independent things:
 
