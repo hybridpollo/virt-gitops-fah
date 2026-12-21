@@ -6,6 +6,7 @@ metadata:
 spec:
   # One replica only: the app is the single writer of its SQLite file.
   replicas: 1
+  revisionHistoryLimit: 2
   strategy:
     type: Recreate
   selector:
@@ -16,7 +17,6 @@ spec:
       labels:
         app.kubernetes.io/name: fah-stats
     spec:
-      revisionHistoryLimit: 2
       securityContext:
         runAsNonRoot: true
         seccompProfile:
