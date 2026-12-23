@@ -9,7 +9,7 @@ metadata:
   labels:
     app.kubernetes.io/name: acanorex-fah
 spec:
-  replicas: 8
+  replicas: 0
   serviceName: acanorex-fah
   # Start and stop all pods at once instead of one by one.
   podManagementPolicy: Parallel
